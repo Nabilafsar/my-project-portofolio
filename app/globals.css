@@ -344,6 +344,133 @@ section {
 }
 
 
+/* GitHub Contributions */
+.github-contrib {
+    margin-top: 150px;
+    width: 100%;
+    color: white;
+}
+
+.github-contrib h2 {
+    font-size: 50px;
+    font-weight: 900;
+    margin-bottom: 10px;
+}
+
+.github-contrib-total {
+    color: #aaa;
+    margin-bottom: 30px;
+}
+
+.github-contrib-total a {
+    color: white;
+    font-weight: 700;
+}
+
+/* Panel senada dengan .project-card */
+.github-contrib-panel {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 16px;
+    padding: 30px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.github-contrib-panel:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    border-color: #555;
+}
+
+/* Grid selebar panel: tiap minggu satu kolom, tiap kotak persegi */
+.github-contrib-grid {
+    display: grid;
+    gap: 4px;
+    width: 100%;
+}
+
+.github-contrib-week {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* Minggu pertama tidak lengkap: rata bawah agar hari tetap sejajar */
+.github-contrib-week:first-child {
+    justify-content: flex-end;
+}
+
+.github-contrib-day {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 3px;
+    outline: 1px solid rgba(255, 255, 255, 0.06);
+    transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Saat grid di-hover, kotak lain meredup dan kotak yang ditunjuk menonjol */
+.github-contrib-grid:hover .github-contrib-day {
+    opacity: 0.35;
+}
+
+.github-contrib-grid .github-contrib-day:hover {
+    opacity: 1;
+    transform: scale(1.6);
+    z-index: 2;
+    outline: 1px solid white;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.6);
+}
+
+/* Tooltip */
+.github-contrib-day::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) scale(0.625); /* kompensasi scale(1.6) kotak */
+    transform-origin: bottom center;
+    background: white;
+    color: black;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    padding: 6px 10px;
+    border-radius: 6px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.github-contrib-day:hover::after {
+    opacity: 1;
+}
+
+.github-contrib-legend {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-top: 20px;
+    font-size: 13px;
+    color: #aaa;
+}
+
+.github-contrib-legend-box {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    outline: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Di layar kecil kotak jadi terlalu kecil, jadi grid bisa digeser ke samping */
+@media (max-width: 768px) {
+    .github-contrib h2 { font-size: 36px; }
+    .github-contrib-panel { padding: 20px; }
+    .github-contrib-scroll { overflow-x: auto; padding-top: 40px; margin-top: -40px; }
+    .github-contrib-grid { min-width: 700px; }
+}
+
 /* Projects Masonry Grid */
 #projects {
     padding: 100px 10%;
@@ -455,13 +582,42 @@ section {
     transform: translate(0, 0);
 }
 
-/* Stagger delay for cards */
-.project-card:nth-child(1) { transition-delay: 0s; }
-.project-card:nth-child(2) { transition-delay: 0.15s; }
-.project-card:nth-child(3) { transition-delay: 0.3s; }
-.project-card:nth-child(4) { transition-delay: 0.45s; }
-.project-card:nth-child(5) { transition-delay: 0.6s; }
-.project-card:nth-child(6) { transition-delay: 0.75s; }
+/* Card masuk dari bawah seperti lembaran kertas yang terangkat pelan dari meja.
+   Pakai animation (bukan transition) supaya delay-nya tidak ikut memperlambat efek hover. */
+.project-card.scroll-reveal {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transform-origin: bottom center;
+}
+
+.project-card.scroll-reveal.revealed {
+    animation: paperIn 1.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.project-card.scroll-reveal.revealed:hover {
+    transform: translateY(-8px);
+}
+
+/* Stagger per kolom: kartu dalam satu baris masuk bergantian */
+.project-card:nth-child(3n + 2) { animation-delay: 0.2s; }
+.project-card:nth-child(3n) { animation-delay: 0.4s; }
+
+@keyframes paperIn {
+    0% {
+        opacity: 0;
+        transform: perspective(1200px) translateY(120px) rotateX(55deg) rotateZ(3deg);
+    }
+    40% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 1;
+        transform: perspective(1200px) translateY(0) rotateX(0) rotateZ(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .project-card.scroll-reveal.revealed { animation: none; }
+}
 
 /* Responsive Adjustments */
 @media (max-width: 1024px) {
