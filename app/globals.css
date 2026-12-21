@@ -4,11 +4,36 @@
     box-sizing: border-box;
 }
 
+/* Tema: terang = putih-hitam, gelap = dibalik jadi hitam-putih */
+:root {
+    --bg: white;
+    --fg: black;
+    --muted: #555;
+    --nav-bg: rgba(255, 255, 255, 0.9);
+}
+
+[data-theme="dark"] {
+    --bg: black;
+    --fg: white;
+    --muted: #aaa;
+    --nav-bg: rgba(0, 0, 0, 0.9);
+}
+
+/* Piksel latar ikut dibalik supaya tetap terlihat di atas hitam */
+[data-theme="dark"] #pixel-canvas { filter: invert(1); }
+
 body {
     font-family: 'Montserrat', sans-serif;
-    background-color: white;
-    color: black;
+    background-color: var(--bg);
+    color: var(--fg);
     overflow-x: hidden;
+}
+
+/* Gelombang ganti tema: animasinya dijalankan dari ThemeToggle.js */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
 }
 
 html {
@@ -45,10 +70,10 @@ header {
 
 nav {
     display: inline-block;
-    border: 2px solid black;
+    border: 2px solid var(--fg);
     border-radius: 50px;
     padding: 12px 32px;
-    background: rgba(255, 255, 255, 0.9);
+    background: var(--nav-bg);
     backdrop-filter: blur(5px);
 }
 
@@ -57,11 +82,23 @@ nav ul {
     justify-content: center;
     list-style: none;
     gap: 30px;
+    align-items: center;
+}
+
+.theme-toggle {
+    background: none;
+    border: 2px solid var(--fg);
+    border-radius: 50px;
+    color: var(--fg);
+    font: inherit;
+    font-weight: bold;
+    padding: 2px 12px;
+    cursor: pointer;
 }
 
 nav ul li a {
     text-decoration: none;
-    color: black;
+    color: var(--fg);
     font-weight: bold;
     transition: color 0.3s ease;
 }
@@ -79,13 +116,39 @@ section {
 
 .section-light {
     background-color: transparent;
-    color: black;
+    color: var(--fg);
 }
 
 .section-dark {
-    background-color: #000000;
-    color: white;
+    --s-bg: #000000;
+    --s-fg: white;
+    --s-text: #ccc;
+    --s-muted: #aaa;
+    --s-card: #1a1a1a;
+    --s-border: #333;
+    --s-border-hover: #555;
+    --s-icon: #222;
+    --s-shadow: rgba(0, 0, 0, 0.5);
+    background-color: var(--s-bg);
+    color: var(--s-fg);
 }
+
+/* Mode gelap: section isi porto dibalik jadi putih */
+[data-theme="dark"] .section-dark {
+    --s-bg: white;
+    --s-fg: black;
+    --s-text: #333;
+    --s-muted: #555;
+    --s-card: #f2f2f2;
+    --s-border: #ddd;
+    --s-border-hover: #aaa;
+    --s-icon: #e5e5e5;
+    --s-shadow: rgba(0, 0, 0, 0.15);
+}
+
+/* Warna grafik kontribusi + tooltip ikut dibalik (makin banyak = makin hitam) */
+[data-theme="dark"] .github-contrib-grid,
+[data-theme="dark"] .github-contrib-legend-box { filter: invert(1); }
 
 .section-grey {
     background-color: #555555;
@@ -101,7 +164,7 @@ section {
     text-transform: uppercase;
 }
 .Nama_Kiri h3 { font-size: 16px; font-weight: 900; margin-bottom: 5px; }
-.Nama_Kiri h5 { font-size: 12px; font-weight: 600; color: #555; margin-bottom: 2px;}
+.Nama_Kiri h5 { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 2px;}
 
 .Porto, .Thank {
     display: flex;
@@ -132,7 +195,7 @@ section {
 .Tahun_Badge {
     font-size: 32px;
     font-weight: 900;
-    border: 4px solid black;
+    border: 4px solid currentColor;
     border-radius: 50px;
     padding: 5px 20px;
     margin-top: 20px;
@@ -279,7 +342,7 @@ section {
 .Deskripsi_About_Dark p {
     font-size: 20px;
     line-height: 1.8;
-    color: #ccc;
+    color: var(--s-text);
     max-width: 600px;
 }
 
@@ -296,17 +359,21 @@ section {
     width: 50px;
     height: 50px;
     border-radius: 50%;
-    background-color: #222;
+    background-color: var(--s-icon);
     transition: background-color 0.3s ease, transform 0.3s ease;
 }
 
 .social-icon:hover {
-    background-color: white;
+    background-color: var(--s-fg);
     transform: scale(1.1);
 }
 
+.social-icon svg {
+    fill: var(--s-fg);
+}
+
 .social-icon:hover svg {
-    fill: black;
+    fill: var(--s-bg);
 }
 
 .social-icon svg {
@@ -322,7 +389,7 @@ section {
 .image-placeholder {
     width: 400px;
     height: 500px;
-    background-color: #222;
+    background-color: var(--s-icon);
     border-radius: 200px 200px 0 0; /* Arch shape */
     display: flex;
     align-items: center;
@@ -344,11 +411,148 @@ section {
 }
 
 
+/* Resume: Experience, Education, Tools & Skills */
+.resume {
+    margin-top: 120px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px 80px;
+    align-items: start;
+    color: var(--s-fg);
+}
+
+.resume-col {
+    display: flex;
+    flex-direction: column;
+    gap: 70px;
+}
+
+.resume-block h2 {
+    font-size: 40px;
+    font-weight: 900;
+    margin-bottom: 30px;
+}
+
+.resume-block h2 em {
+    font-family: 'Brush Script MT', 'Segoe Script', cursive;
+    font-size: 1.5em;
+    font-weight: 400;
+    margin-right: 2px;
+}
+
+/* Garis waktu: garis vertikal + titik per item */
+.timeline {
+    list-style: none;
+    position: relative;
+    padding-left: 34px;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: var(--s-border-hover);
+}
+
+.timeline li {
+    position: relative;
+}
+
+.timeline li::before {
+    content: '';
+    position: absolute;
+    left: -34px;
+    top: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--s-fg);
+}
+
+.timeline h4 {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 4px;
+}
+
+.timeline span {
+    display: block;
+    font-size: 13px;
+    color: var(--s-muted);
+    line-height: 1.5;
+}
+
+.skill-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.skill-pill {
+    background: var(--s-fg);
+    color: var(--s-bg);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 8px 28px;
+    border-radius: 50px;
+    transition: transform 0.3s ease;
+}
+
+.skill-pill:hover {
+    transform: translateY(-4px);
+}
+
+.tool-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.tool-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: white;
+    border: 1px solid var(--s-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.tool-icon:hover {
+    transform: translateY(-6px) scale(1.08);
+    box-shadow: 0 12px 24px var(--s-shadow);
+}
+
+.tool-icon img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+
+@media (max-width: 1024px) {
+    .resume { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+    .resume { margin-top: 80px; }
+    .resume-block h2 { font-size: 32px; }
+}
+
 /* GitHub Contributions */
 .github-contrib {
     margin-top: 150px;
     width: 100%;
-    color: white;
+    color: var(--s-fg);
 }
 
 .github-contrib h2 {
@@ -358,19 +562,19 @@ section {
 }
 
 .github-contrib-total {
-    color: #aaa;
+    color: var(--s-muted);
     margin-bottom: 30px;
 }
 
 .github-contrib-total a {
-    color: white;
+    color: var(--s-fg);
     font-weight: 700;
 }
 
 /* Panel senada dengan .project-card */
 .github-contrib-panel {
-    background: #1a1a1a;
-    border: 1px solid #333;
+    background: var(--s-card);
+    border: 1px solid var(--s-border);
     border-radius: 16px;
     padding: 30px;
     transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
@@ -378,8 +582,8 @@ section {
 
 .github-contrib-panel:hover {
     transform: translateY(-8px);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-    border-color: #555;
+    box-shadow: 0 20px 40px var(--s-shadow);
+    border-color: var(--s-border-hover);
 }
 
 /* Grid selebar panel: tiap minggu satu kolom, tiap kotak persegi */
@@ -453,7 +657,7 @@ section {
     gap: 4px;
     margin-top: 20px;
     font-size: 13px;
-    color: #aaa;
+    color: var(--s-muted);
 }
 
 .github-contrib-legend-box {
@@ -488,16 +692,16 @@ section {
 
 /* Project Cards */
 .project-card {
-    background: #1a1a1a;
+    background: var(--s-card);
     border-radius: 16px;
     overflow: hidden;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
-    border: 1px solid #333;
+    border: 1px solid var(--s-border);
 }
 
 .project-card:hover {
     transform: translateY(-8px);
-    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    box-shadow: 0 20px 40px var(--s-shadow);
 }
 
 .project-card-img {
@@ -524,15 +728,15 @@ section {
 .project-card-info h3 {
     font-size: 26px;
     font-weight: 900;
-    color: white;
+    color: var(--s-fg);
     margin-bottom: 18px;
 }
 
 .project-card-info a {
     display: inline-block;
     padding: 10px 20px;
-    background: white;
-    color: black;
+    background: var(--s-fg);
+    color: var(--s-bg);
     text-decoration: none;
     border-radius: 6px;
     font-weight: bold;
@@ -543,6 +747,79 @@ section {
 .project-card-info a:hover {
     background: #555;
     color: white;
+}
+
+/* Certificates Marquee */
+.cert-marquee {
+    overflow: hidden;
+    padding: 40px 0; /* ruang supaya kartu yang membesar tidak terpotong */
+    mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+}
+
+.cert-track {
+    display: flex;
+    gap: 30px;
+    width: max-content;
+    animation: cert-scroll 40s linear infinite;
+}
+
+.cert-marquee:hover .cert-track {
+    animation-play-state: paused;
+}
+
+/* Geser sejauh setengah track (satu set daftar + satu gap) supaya sambungannya mulus */
+@keyframes cert-scroll {
+    to { transform: translateX(calc(-50% - 15px)); }
+}
+
+.cert-card {
+    position: relative;
+    width: 340px;
+    height: 240px;
+    flex-shrink: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--s-card);
+    border: 1px solid var(--s-border);
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.cert-card:hover {
+    transform: scale(1.15);
+    z-index: 2;
+    box-shadow: 0 20px 40px var(--s-shadow);
+}
+
+.cert-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cert-info {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 18px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.9) 35%);
+    color: white;
+    transform: translateY(100%);
+    transition: transform 0.4s ease;
+}
+
+.cert-card:hover .cert-info {
+    transform: translateY(0);
+}
+
+.cert-info h3 { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+.cert-info p { font-size: 13px; line-height: 1.5; color: #ddd; }
+
+@media (prefers-reduced-motion: reduce) {
+    .cert-track { animation: none; }
+    .cert-marquee { overflow-x: auto; }
+}
+
+@media (max-width: 768px) {
+    .cert-card { width: 260px; height: 185px; }
 }
 
 /* Animations */

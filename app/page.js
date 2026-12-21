@@ -1,5 +1,6 @@
 import Effects from "./Effects";
 import GithubContributions from "./GithubContributions";
+import ThemeToggle from "./ThemeToggle";
 // Tambah card baru: tambah satu baris { img, title, link }
 const projects = [
   { img: "/img/jejak_kecil.png", title: "Jejak Kecil", link: "https://github.com/Nabilafsar/jejak-kecil-laravel.git" },
@@ -10,14 +11,49 @@ const projects = [
   { img: "/img/jejak_kecil.png", title: "Nama Project", link: "#" },
 ];
 
+// Tambah sertifikat baru: tambah satu baris { img, title, desc }
 const certificates = [
-  { img: "/img/jejak_kecil.png", title: "Jejak Kecil", link: "https://github.com/Nabilafsar/jejak-kecil-laravel.git" },
-  { img: "/img/jejak_kecil.png", title: "Nama Project", link: "#" },
-  { img: "/img/jejak_kecil.png", title: "Nama Project", link: "#" },
-  { img: "/img/jejak_kecil.png", title: "Nama Project", link: "#" },
-  { img: "/img/jejak_kecil.png", title: "Nama Project", link: "#" },
-  { img: "/img/jejak_kecil.png", title: "Nama Project", link: "#" },
+  { img: "/img/jejak_kecil.png", title: "Nama Sertifikat", desc: "Penjelasan singkat sertifikat: penerbit, tahun, dan apa yang dipelajari." },
+  { img: "/img/jejak_kecil.png", title: "Nama Sertifikat", desc: "Penjelasan singkat sertifikat: penerbit, tahun, dan apa yang dipelajari." },
+  { img: "/img/jejak_kecil.png", title: "Nama Sertifikat", desc: "Penjelasan singkat sertifikat: penerbit, tahun, dan apa yang dipelajari." },
+  { img: "/img/jejak_kecil.png", title: "Nama Sertifikat", desc: "Penjelasan singkat sertifikat: penerbit, tahun, dan apa yang dipelajari." },
+  { img: "/img/jejak_kecil.png", title: "Nama Sertifikat", desc: "Penjelasan singkat sertifikat: penerbit, tahun, dan apa yang dipelajari." },
+  { img: "/img/jejak_kecil.png", title: "Nama Sertifikat", desc: "Penjelasan singkat sertifikat: penerbit, tahun, dan apa yang dipelajari." },
 ];
+
+// Tambah pengalaman baru: tambah satu baris { title, date } (yang terbaru di paling atas)
+const experiences = [
+  { title: "Kepala Bidang Seni dan Olahraga Badan Eksekutif Mahasiswa UPN \u201cVeteran\u201d Jawa Timur", date: "Mei 2026 sampai Sekarang" },
+  { title: "Pemateri Mata Kuliah Basis data dan Logika Algoritma pada Aksi Belajar", date: "Mei 2026" },
+  { title: "Kepala Divisi Sport Fasilkom Fest 2025", date: "November 2025" },
+  { title: "Finalis Lomba UI/UX Design ISC 2025", date: "Juli 2025" },
+  { title: "Staff Bidang Seni dan Olahraga Badan Eksekutif Mahasiswa Fakultas Ilmu Komputer UPN \u201cVeteran\u201d Jawa Timur", date: "April 2025 to Desember 2025" },
+];
+
+// Tambah pendidikan baru: tambah satu baris { title, sub, date }
+const education = [
+  { title: "Universitas Pembangunan Nasional \u201cVeteran\u201d Jawa Timur", sub: "Program Studi Sistem Informasi", date: "Agustus 2024 sampai Sekarang" },
+  { title: "SMA Negeri 9 Pekanbaru", date: "Maret 2024" },
+];
+
+// Tambah tools baru: tambah satu baris { name, icon }
+const DEVICON = "https://cdn.jsdelivr.net/gh/devicons/devicon/icons";
+const tools = [
+  { name: "Figma", icon: `${DEVICON}/figma/figma-original.svg` },
+  { name: "VS Code", icon: `${DEVICON}/vscode/vscode-original.svg` },
+  { name: "DBeaver", icon: "https://cdn.simpleicons.org/dbeaver/382923" },
+  { name: "Laravel", icon: `${DEVICON}/laravel/laravel-original.svg` },
+  { name: "PHP", icon: `${DEVICON}/php/php-original.svg` },
+  { name: "Tailwind CSS", icon: `${DEVICON}/tailwindcss/tailwindcss-original.svg` },
+  { name: "MySQL", icon: `${DEVICON}/mysql/mysql-original.svg` },
+  { name: "Dart", icon: `${DEVICON}/dart/dart-original.svg` },
+  { name: "Flutter", icon: `${DEVICON}/flutter/flutter-original.svg` },
+  { name: "HTML5", icon: `${DEVICON}/html5/html5-original.svg` },
+  { name: "CSS3", icon: `${DEVICON}/css3/css3-original.svg` },
+  { name: "JavaScript", icon: `${DEVICON}/javascript/javascript-original.svg` },
+];
+
+const skills = ["TeamWork", "Communication", "Problem Solving", "Time Management", "Adaptability"];
 
 const socials = [
   {
@@ -37,6 +73,56 @@ const socials = [
   },
 ];
 
+function Timeline({ items }) {
+  return (
+    <ul className="timeline">
+      {items.map((it, i) => (
+        <li key={i}>
+          <h4>{it.title}</h4>
+          {it.sub && <span>{it.sub}</span>}
+          <span>{it.date}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Experience, Education, Tools & Skills (ditaruh sebelum GitHub Contributions)
+function Resume() {
+  return (
+    <div className="resume">
+      <div className="resume-col">
+        <div className="resume-block scroll-reveal">
+          <h2><em>E</em>xperience</h2>
+          <Timeline items={experiences} />
+        </div>
+        <div className="resume-block scroll-reveal">
+          <h2><em>S</em>kills</h2>
+          <div className="skill-pills">
+            {skills.map((k) => <span className="skill-pill" key={k}>{k}</span>)}
+          </div>
+        </div>
+      </div>
+      <div className="resume-col">
+        <div className="resume-block scroll-reveal">
+          <h2><em>E</em>ducation</h2>
+          <Timeline items={education} />
+        </div>
+        <div className="resume-block scroll-reveal">
+          <h2><em>T</em>ools And Tech Stack Used</h2>
+          <div className="tool-grid">
+            {tools.map((t) => (
+              <div className="tool-icon" key={t.name} title={t.name}>
+                <img src={t.icon} alt={t.name} loading="lazy" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Marquee() {
   const banners = [0, 1, 2, 3].map((i) => <img key={i} src="/img/banner_gerak.png" alt="Banner" />);
   return (
@@ -53,8 +139,8 @@ function Marquee() {
 
 function CardGrid({ title, items }) {
   return (
-    <div id="Halaman_Projects" style={{ marginTop: 150, width: "100%" }}>
-      <h2 className="scroll-reveal" style={{ fontSize: 50, fontWeight: 900, color: "white", marginBottom: 50 }}>
+    <div id="Halaman_Projects" style={{ marginTop: 80, width: "100%" }}>
+      <h2 className="scroll-reveal" style={{ fontSize: 50, fontWeight: 900, marginBottom: 50 }}>
         {title}
       </h2>
       <div className="masonry-grid">
@@ -69,6 +155,30 @@ function CardGrid({ title, items }) {
             </div>
           </div>
         ))}
+      </div>
+    </div>
+  );
+}
+
+// Sertifikat berjalan terus; daftar digandakan supaya putarannya menyambung tanpa jeda
+function CertificateMarquee({ items }) {
+  return (
+    <div style={{ marginTop: 150, width: "100%" }}>
+      <h2 className="scroll-reveal" style={{ fontSize: 50, fontWeight: 900, marginBottom: 20 }}>
+        My Certificates
+      </h2>
+      <div className="cert-marquee">
+        <div className="cert-track">
+          {[...items, ...items].map((c, i) => (
+            <div className="cert-card" key={i} aria-hidden={i >= items.length}>
+              <img src={c.img} alt={c.title} />
+              <div className="cert-info">
+                <h3>{c.title}</h3>
+                <p>{c.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -101,6 +211,7 @@ export default function Home() {
             <li><a href="#about">About</a></li>
             <li><a href="#projects">Projects</a></li>
             <li><a href="#contact">Contact</a></li>
+            <li><ThemeToggle /></li>
           </ul>
         </nav>
       </header>
@@ -131,7 +242,7 @@ export default function Home() {
                   <div className="Social_Links">
                     {socials.map((s) => (
                       <a key={s.label} href={s.href} target="_blank" className="social-icon" aria-label={s.label}>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="white">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
                           <path d={s.d} />
                         </svg>
                       </a>
@@ -146,9 +257,10 @@ export default function Home() {
               </div>
             </div>
 
+            <Resume />
             <GithubContributions />
             <CardGrid title="My Projects" items={projects} />
-            <CardGrid title="My Certificates" items={certificates} />
+            <CertificateMarquee items={certificates} />
           </div>
         </section>
 
