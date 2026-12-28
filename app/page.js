@@ -1,5 +1,8 @@
+import BlockTitle from "./BlockTitle";
 import Effects from "./Effects";
 import GithubContributions from "./GithubContributions";
+import Intro from "./Intro";
+import ScrollLine from "./ScrollLine";
 import ThemeToggle from "./ThemeToggle";
 // Tambah card baru: tambah satu baris { img, title, link }
 const projects = [
@@ -92,30 +95,34 @@ function Resume() {
   return (
     <div className="resume">
       <div className="resume-col">
-        <div className="resume-block scroll-reveal">
-          <h2><em>E</em>xperience</h2>
+        <div className="resume-block">
+          <BlockTitle script>Experience</BlockTitle>
           <Timeline items={experiences} />
         </div>
-        <div className="resume-block scroll-reveal">
-          <h2><em>S</em>kills</h2>
-          <div className="skill-pills">
-            {skills.map((k) => <span className="skill-pill" key={k}>{k}</span>)}
+        <div className="resume-block">
+          <BlockTitle script>Skills</BlockTitle>
+          <div className="scroll-reveal">
+            <div className="skill-pills">
+              {skills.map((k) => <span className="skill-pill" key={k}>{k}</span>)}
+            </div>
           </div>
         </div>
       </div>
       <div className="resume-col">
-        <div className="resume-block scroll-reveal">
-          <h2><em>E</em>ducation</h2>
+        <div className="resume-block">
+          <BlockTitle script>Education</BlockTitle>
           <Timeline items={education} />
         </div>
-        <div className="resume-block scroll-reveal">
-          <h2><em>T</em>ools And Tech Stack Used</h2>
-          <div className="tool-grid">
-            {tools.map((t) => (
-              <div className="tool-icon" key={t.name} title={t.name}>
-                <img src={t.icon} alt={t.name} loading="lazy" />
-              </div>
-            ))}
+        <div className="resume-block">
+          <BlockTitle script>Tools And Tech Stack Used</BlockTitle>
+          <div className="scroll-reveal">
+            <div className="tool-grid">
+              {tools.map((t) => (
+                <div className="tool-icon" key={t.name} title={t.name}>
+                  <img src={t.icon} alt={t.name} loading="lazy" />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -140,9 +147,7 @@ function Marquee() {
 function CardGrid({ title, items }) {
   return (
     <div id="Halaman_Projects" style={{ marginTop: 80, width: "100%" }}>
-      <h2 className="scroll-reveal" style={{ fontSize: 50, fontWeight: 900, marginBottom: 50 }}>
-        {title}
-      </h2>
+      <BlockTitle style={{ fontSize: 50, fontWeight: 900, marginBottom: 50 }}>{title}</BlockTitle>
       <div className="masonry-grid">
         {items.map((p, i) => (
           <div className="project-card scroll-reveal" key={i}>
@@ -164,9 +169,7 @@ function CardGrid({ title, items }) {
 function CertificateMarquee({ items }) {
   return (
     <div style={{ marginTop: 150, width: "100%" }}>
-      <h2 className="scroll-reveal" style={{ fontSize: 50, fontWeight: 900, marginBottom: 20 }}>
-        My Certificates
-      </h2>
+      <BlockTitle style={{ fontSize: 50, fontWeight: 900, marginBottom: 20 }}>My Certificates</BlockTitle>
       <div className="cert-marquee">
         <div className="cert-track">
           {[...items, ...items].map((c, i) => (
@@ -203,6 +206,7 @@ function BigTitle({ roles, top, topClass, bottom, bottomClass }) {
 export default function Home() {
   return (
     <>
+      <Intro />
       <div id="pixel-canvas"></div>
       <header>
         <nav className="scroll-reveal scroll-reveal-down">
@@ -224,6 +228,7 @@ export default function Home() {
         </section>
 
         <section id="about" className="section-dark">
+          <ScrollLine contentId="Halaman_About" />
           <Marquee />
           <div
             id="Halaman_About"
@@ -231,9 +236,9 @@ export default function Home() {
             style={{ flexDirection: "column", alignItems: "stretch", justifyContent: "flex-start", paddingTop: 100, paddingBottom: 100 }}
           >
             <div className="about-top-wrapper" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", gap: 50 }}>
-              <div className="About_Content scroll-reveal scroll-reveal-left">
-                <h1 className="Judul_About_Dark">About Me</h1>
-                <div className="Deskripsi_About_Dark">
+              <div className="About_Content">
+                <BlockTitle as="h1" className="Judul_About_Dark">About Me</BlockTitle>
+                <div className="Deskripsi_About_Dark scroll-reveal scroll-reveal-left">
                   <p>
                     Hello! I am Nabil Afsar Riswanda, a passionate Web Developer and Graphic Designer. With a strong eye
                     for detail and a love for creating beautiful, functional digital experiences, I bridge the gap between

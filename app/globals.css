@@ -4,8 +4,11 @@
     box-sizing: border-box;
 }
 
-/* Tema: terang = putih-hitam, gelap = dibalik jadi hitam-putih */
+/* Tema: terang = putih-hitam, gelap = dibalik jadi hitam-putih.
+   Oranye = warna sekunder, sama di kedua tema; tulisan di atasnya selalu hitam supaya terbaca. */
 :root {
+    --accent: #ff5c00;
+    --on-accent: black;
     --bg: white;
     --fg: black;
     --muted: #555;
@@ -19,8 +22,11 @@
     --nav-bg: rgba(0, 0, 0, 0.9);
 }
 
-/* Piksel latar ikut dibalik supaya tetap terlihat di atas hitam */
-[data-theme="dark"] #pixel-canvas { filter: invert(1); }
+/* Piksel latar ikut dibalik supaya tetap terlihat di atas hitam (hue-rotate menjaga oranye tetap oranye) */
+[data-theme="dark"] #pixel-canvas { filter: invert(1) hue-rotate(180deg); }
+
+::selection { background: var(--accent); color: var(--on-accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 body {
     font-family: 'Montserrat', sans-serif;
@@ -103,6 +109,9 @@ nav ul li a {
     transition: color 0.3s ease;
 }
 
+nav ul li a:hover { color: var(--accent); }
+.theme-toggle:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
 /* Sections */
 section {
     min-height: 100vh;
@@ -148,7 +157,7 @@ section {
 
 /* Warna grafik kontribusi + tooltip ikut dibalik (makin banyak = makin hitam) */
 [data-theme="dark"] .github-contrib-grid,
-[data-theme="dark"] .github-contrib-legend-box { filter: invert(1); }
+[data-theme="dark"] .github-contrib-legend-box { filter: invert(1) hue-rotate(180deg); }
 
 .section-grey {
     background-color: #555555;
@@ -195,7 +204,9 @@ section {
 .Tahun_Badge {
     font-size: 32px;
     font-weight: 900;
-    border: 4px solid currentColor;
+    border: 4px solid var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
     border-radius: 50px;
     padding: 5px 20px;
     margin-top: 20px;
@@ -320,8 +331,30 @@ section {
     margin-bottom: -10px;
 }
 
+/* Garis yang memanjang saat scroll (ScrollLine.js), selalu di belakang isi section */
+.scroll-line {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.scroll-line-stroke {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 4;
+}
+
+.scroll-line-head { fill: var(--accent); }
+
+@media (max-width: 768px) {
+    .scroll-line-stroke { stroke-width: 3; }
+}
+
 /* About Section */
 .container-dark {
+    position: relative; /* di atas garis scroll */
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -364,7 +397,7 @@ section {
 }
 
 .social-icon:hover {
-    background-color: var(--s-fg);
+    background-color: var(--accent);
     transform: scale(1.1);
 }
 
@@ -373,7 +406,7 @@ section {
 }
 
 .social-icon:hover svg {
-    fill: var(--s-bg);
+    fill: var(--on-accent);
 }
 
 .social-icon svg {
@@ -437,28 +470,19 @@ section {
 .resume-block h2 em {
     font-family: 'Brush Script MT', 'Segoe Script', cursive;
     font-size: 1.5em;
+    color: var(--accent);
     font-weight: 400;
     margin-right: 2px;
 }
 
-/* Garis waktu: garis vertikal + titik per item */
+/* Garis waktu: titik per item + potongan garis ke item berikutnya.
+   Tiap item masuk/keluar lewat kelas "timeline-in" (dipasang dan dilepas Effects.js saat scroll). */
 .timeline {
     list-style: none;
-    position: relative;
     padding-left: 34px;
     display: flex;
     flex-direction: column;
     gap: 30px;
-}
-
-.timeline::before {
-    content: '';
-    position: absolute;
-    left: 6px;
-    top: 8px;
-    bottom: 8px;
-    width: 2px;
-    background: var(--s-border-hover);
 }
 
 .timeline li {
@@ -473,7 +497,32 @@ section {
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    background: var(--s-fg);
+    background: var(--accent);
+    z-index: 1;
+    transform: scale(0);
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.timeline li::after {
+    content: '';
+    position: absolute;
+    left: -28px;
+    top: 11px;
+    bottom: -41px; /* gap antar item + jarak ke tengah titik berikutnya */
+    width: 2px;
+    background: var(--s-border-hover);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.8s ease;
+}
+
+.timeline li:last-child::after { bottom: 8px; }
+
+.timeline h4,
+.timeline span {
+    opacity: 0;
+    transform: translateX(-28px);
+    transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .timeline h4 {
@@ -490,6 +539,26 @@ section {
     line-height: 1.5;
 }
 
+.timeline .timeline-in::before,
+.timeline .timeline-in::after,
+.timeline .timeline-in h4,
+.timeline .timeline-in span {
+    opacity: 1;
+    transform: none;
+}
+
+/* Saat masuk: titik, judul, keterangan, lalu garis. Saat keluar semuanya pergi bersamaan. */
+.timeline .timeline-in h4 { transition-delay: 0.12s; }
+.timeline .timeline-in span { transition-delay: 0.22s; }
+.timeline .timeline-in::after { transition-delay: 0.25s; }
+
+@media (prefers-reduced-motion: reduce) {
+    .timeline li::before,
+    .timeline li::after,
+    .timeline h4,
+    .timeline span { opacity: 1; transform: none; transition: none; }
+}
+
 .skill-pills {
     display: flex;
     flex-wrap: wrap;
@@ -503,10 +572,12 @@ section {
     font-size: 14px;
     padding: 8px 28px;
     border-radius: 50px;
-    transition: transform 0.3s ease;
+    transition: transform 0.3s ease, background 0.3s ease, color 0.3s ease;
 }
 
 .skill-pill:hover {
+    background: var(--accent);
+    color: var(--on-accent);
     transform: translateY(-4px);
 }
 
@@ -569,6 +640,8 @@ section {
 .github-contrib-total a {
     color: var(--s-fg);
     font-weight: 700;
+    text-decoration: underline 2px var(--accent);
+    text-underline-offset: 4px;
 }
 
 /* Panel senada dengan .project-card */
@@ -619,6 +692,7 @@ section {
 }
 
 .github-contrib-grid .github-contrib-day:hover {
+    background-color: var(--accent) !important; /* menimpa warna tingkat yang ditulis inline */
     opacity: 1;
     transform: scale(1.6);
     z-index: 2;
@@ -745,8 +819,8 @@ section {
 }
 
 .project-card-info a:hover {
-    background: #555;
-    color: white;
+    background: var(--accent);
+    color: var(--on-accent);
 }
 
 /* Certificates Marquee */
@@ -859,6 +933,59 @@ section {
     transform: translate(0, 0);
 }
 
+/* Judul section: balok oranye menyapu per kolom, tulisan terbuka tepat di belakang baloknya */
+.block-title {
+    --step: 38ms; /* jeda antar kolom balok */
+}
+
+.block-word {
+    position: relative;
+    display: inline-block;
+}
+
+.block-word-text {
+    display: inline-block;
+    clip-path: inset(-20% 110% -20% -10%);
+}
+
+.block-word-cover {
+    position: absolute;
+    inset: 0 -0.06em;
+    display: grid;
+    grid-template-rows: repeat(2, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    pointer-events: none;
+}
+
+.block-word-cover span {
+    background: var(--accent);
+    opacity: 0;
+}
+
+.block-title.revealed .block-word-text {
+    animation: titleOpen calc(var(--cols) * var(--step)) linear calc(var(--start) * var(--step) + 0.3s) forwards;
+}
+
+.block-title.revealed .block-word-cover span {
+    animation: blockPass 0.8s linear calc(var(--col) * var(--step) + var(--jitter) * 18ms) backwards;
+}
+
+@keyframes titleOpen {
+    to { clip-path: inset(-20% -10% -20% -10%); }
+}
+
+@keyframes blockPass {
+    0% { opacity: 0; transform: scale(0.4); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+    25%, 60% { opacity: 1; transform: scale(1.02); animation-timing-function: ease-in; }
+    100% { opacity: 0; transform: scale(0.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .block-word-cover { display: none; }
+    .block-word-text { clip-path: none; }
+}
+
 /* Card masuk dari bawah seperti lembaran kertas yang terangkat pelan dari meja.
    Pakai animation (bukan transition) supaya delay-nya tidak ikut memperlambat efek hover. */
 .project-card.scroll-reveal {
@@ -894,6 +1021,128 @@ section {
 
 @media (prefers-reduced-motion: reduce) {
     .project-card.scroll-reveal.revealed { animation: none; }
+}
+
+/* Intro: gelap -> block muncul satu per satu -> tulisan -> block hilang, masuk ke section pertama.
+   Tempo diatur di Intro.js, status ada di <html data-intro>. */
+.intro { display: none; }
+
+html[data-intro="play"] { overflow: hidden; }
+html[data-intro="play"] header { animation-play-state: paused; }
+
+html[data-intro] .intro {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+    color: white;
+}
+
+html[data-intro="play"] .intro { background: black; }
+html[data-intro="out"] .intro { pointer-events: none; }
+
+.intro-blocks {
+    position: absolute;
+    inset: 0;
+    display: grid;
+}
+
+/* Block masuk dengan kilatan putih lalu meredup ke abu-abu gelapnya */
+.intro-blocks span {
+    background: var(--shade);
+    animation: blockIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) var(--in) backwards;
+}
+
+html[data-intro="out"] .intro-blocks span {
+    animation: blockOut 0.3s ease-in var(--out) forwards;
+}
+
+@keyframes blockIn {
+    from { opacity: 0; transform: scale(0.5); background: white; }
+}
+
+@keyframes blockOut {
+    to { opacity: 0; transform: scale(0.5); }
+}
+
+.intro-text {
+    position: absolute;
+    inset: 0;
+    width: 100vw;
+    display: grid;
+    place-items: center;
+    transition: opacity 0.25s ease;
+}
+
+html[data-intro="out"] .intro-text { opacity: 0; }
+
+/* Semua ukuran memakai em, jadi cukup ubah font-size di sini */
+.intro-lockup {
+    display: flex;
+    flex-direction: column;
+    font-size: clamp(88px, 21vw, 300px);
+    line-height: 1;
+}
+
+/* --pen = posisi pena, 0 (belum menulis) sampai 1 (selesai) */
+@property --pen {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+
+.intro-script {
+    width: 2.55em;
+    margin-bottom: -0.02em;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 20;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Tiap goresan baru jalan saat pena sampai di gilirannya */
+.intro-script path {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: clamp(0, 1.05 - (var(--pen) - var(--start)) / var(--part) * 1.05, 1.05);
+}
+
+.intro-bold {
+    display: flex;
+    font-weight: 900;
+    line-height: 0.8;
+    letter-spacing: -0.036em;
+}
+
+.intro-bold span { opacity: 0; }
+
+/* Pena berjalan pelan di awal, lancar di tengah, lalu melambat di akhir */
+.intro-run .intro-script {
+    animation: write var(--write) cubic-bezier(0.4, 0.1, 0.4, 1) var(--text-at) forwards;
+}
+
+.intro-run .intro-bold span {
+    animation: letterIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--text-at) + var(--write) - 0.4s + var(--i) * 80ms) forwards;
+}
+
+@keyframes write {
+    to { --pen: 1; }
+}
+
+@keyframes letterIn {
+    from { opacity: 0; transform: translateY(0.25em); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Gerak dikurangi: tanpa block, tulisan hanya memudar masuk */
+@media (prefers-reduced-motion: reduce) {
+    .intro-blocks { display: none; }
+    html[data-intro="out"] .intro { background: black; opacity: 0; transition: opacity 0.6s ease; }
+    .intro-script { --pen: 1; opacity: 0; }
+    .intro-run .intro-script,
+    .intro-run .intro-bold span { animation: fadeIn 0.6s ease 0.3s forwards; }
 }
 
 /* Responsive Adjustments */
